@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기출 아카이브 &amp; 예상문제 메이커</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; color: #2c2c2a; }
+.app { max-width: 860px; width: 100%; }
+h1 { font-size: 21px; font-weight: 600; color: #1a1a18; margin-bottom: 0.25rem; }
+.subtitle { font-size: 14px; color: #888; margin-bottom: 1.5rem; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; border-bottom: 1px solid #e8e8e6; flex-wrap: wrap; }
+.tab-btn { background: transparent; border: none; padding: 0.65rem 0.9rem; font-size: 14px; font-weight: 500; color: #888; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btn:hover { color: #185FA5; }
+.tab-btn.active { color: #185FA5; border-bottom-color: #185FA5; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.card { background: #fff; border: 1px solid #e8e8e6; border-radius: 14px; padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; }
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 0.75rem; color: #1a1a18; }
+.card h3 { font-size: 13px; font-weight: 600; margin: 1rem 0 0.5rem; color: #444; }
+.hint { font-size: 12.5px; color: #999; line-height: 1.7; margin-bottom: 0.75rem; }
+.hint code { background: #f0f0ee; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+label { display: block; font-size: 12.5px; color: #666; margin-bottom: 4px; font-weight: 500; }
+input[type=text], input[type=number], textarea, select {
+  width: 100%; border: 1px solid #dcdcd8; border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 14px; font-family: inherit; background: #fafaf8; color: #1a1a18;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: #185FA5; background: #fff; }
+textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.field { margin-bottom: 0.85rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+.row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; }
+
+.btn { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 0.6rem 1.1rem; font-size: 13.5px; cursor: pointer; color: #444; font-weight: 500; }
+.btn:hover { background: #f0f0ee; }
+.btn.primary { background: #185FA5; color: #fff; border-color: transparent; }
+.btn.primary:hover { background: #0c447c; }
+.btn.danger { color: #b33; border-color: #eecccc; }
+.btn.danger:hover { background: #fdf0f0; }
+.btn.small { padding: 0.35rem 0.7rem; font-size: 12.5px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.5rem; }
+
+table.list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.list th { text-align: left; font-size: 11.5px; color: #999; text-transform: uppercase; letter-spacing: 0.04em; padding: 6px 8px; border-bottom: 1px solid #e8e8e6; }
+table.list td { padding: 8px 8px; border-bottom: 1px solid #f0f0ee; vertical-align: top; }
+table.list tr:last-child td { border-bottom: none; }
+.tag { display: inline-block; background: #eef4fb; color: #185FA5; border-radius: 5px; padding: 1px 7px; font-size: 12px; margin: 2px 3px 0 0; }
+.tag.warn { background: #fff3e0; color: #a86500; }
+.empty-note { color: #bbb; font-size: 12.5px; }
+.muted { color: #aaa; font-size: 12px; }
+.count-badge { background: #185FA5; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 11px; }
+
+.exam-block { border: 1px solid #e8e8e6; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.exam-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fafaf8; cursor: pointer; user-select: none; flex-wrap: wrap; }
+.exam-header:hover { background: #f0f0ee; }
+.exam-toggle { font-size: 11px; color: #888; width: 10px; }
+.exam-title { font-size: 14px; font-weight: 600; color: #1a1a18; flex: 1; min-width: 150px; }
+.exam-meta { font-size: 12px; color: #888; }
+.exam-body { padding: 12px; }
+
+.thumb-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.thumb { position: relative; width: 92px; }
+.thumb img { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid #e0e0de; cursor: pointer; display: block; }
+.thumb .file-chip { width: 92px; height: 92px; border-radius: 8px; border: 1px solid #e0e0de; background: #fafaf8; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
+.thumb .thumb-name { font-size: 10.5px; color: #888; word-break: break-all; margin-top: 2px; line-height: 1.3; }
+.thumb .thumb-del { position: absolute; top: -6px; right: -6px; background: #b33; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; line-height: 1; }
+.kind-label { font-size: 11px; font-weight: 600; color: #185FA5; margin-top: 10px; }
+
+.viewer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100; cursor: zoom-out; }
+.viewer-overlay img { max-width: 95vw; max-height: 95vh; border-radius: 6px; }
+
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.bar-label { width: 110px; color: #444; flex-shrink: 0; }
+.bar-track { flex: 1; background: #f0f0ee; border-radius: 5px; height: 18px; overflow: hidden; }
+.bar-fill { background: #185FA5; height: 100%; border-radius: 5px; min-width: 2px; }
+.bar-val { width: 90px; font-size: 12px; color: #888; flex-shrink: 0; }
+
+.type-count-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.type-count-item { background: #fafaf8; border: 1px solid #e8e8e6; border-radius: 8px; padding: 8px 10px; }
+.type-count-item label { margin-bottom: 2px; }
+.type-count-item .rec { font-size: 11px; color: #185FA5; }
+.type-count-item input { padding: 4px 8px; }
+
+.worksheet { background: #fff; border: 1px solid #e8e8e6; border-radius: 14px; padding: 1.75rem; }
+.ws-header { text-align: center; margin-bottom: 1.25rem; border-bottom: 2px solid #1a1a18; padding-bottom: 1rem; }
+.ws-header h2 { font-size: 19px; margin-bottom: 0.6rem; }
+.ws-meta { display: flex; justify-content: center; gap: 1.5rem; font-size: 13px; color: #444; }
+.ws-q-block { margin-bottom: 1.6rem; break-inside: avoid; page-break-inside: avoid; }
+.ws-q-title { font-size: 14.5px; font-weight: 600; margin-bottom: 0.5rem; }
+.ws-q-num { color: #185FA5; }
+.ws-passage { font-size: 13.5px; line-height: 1.75; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem 0.9rem; margin-bottom: 0.6rem; background: #fefefe; }
+.ws-boxed { font-size: 13.5px; line-height: 1.7; border: 1.5px solid #1a1a18; border-radius: 4px; padding: 0.6rem 0.8rem; margin-bottom: 0.6rem; }
+.ws-options { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; padding-left: 0.4rem; }
+.ws-options.inline { flex-direction: row; flex-wrap: wrap; gap: 4px 1.4rem; }
+.ws-blankline { border-bottom: 1px solid #ccc; height: 1.5em; margin-top: 6px; }
+.ws-vocab-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ws-vocab-table td, .ws-vocab-table th { border: 1px solid #ddd; padding: 6px 10px; }
+.ws-vocab-table th { background: #f5f5f3; font-size: 12px; }
+u.kw { text-decoration: underline; font-weight: 600; }
+.answer-key { margin-top: 2rem; padding-top: 1rem; border-top: 2px solid #1a1a18; }
+.answer-key h3 { font-size: 15px; margin-bottom: 0.75rem; }
+.answer-key ol { padding-left: 1.4rem; font-size: 13.5px; line-height: 1.9; }
+.hide-answers .answer-key { display: none; }
+.ws-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+.check-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+.warn-box { background: #fff8e8; border: 1px solid #f0dca0; color: #7a5c00; border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 13px; margin-bottom: 0.75rem; line-height: 1.6; }
+.info-box { background: #eef4fb; border: 1px solid #cbdff2; color: #14497e; border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 13px; margin-bottom: 0.75rem; line-height: 1.6; }
+
+.step-badge { display: inline-flex; align-items: center; justify-content: center; background: #185FA5; color: #fff; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: 700; margin-right: 6px; flex-shrink: 0; }
+
+@media print {
+  body * { visibility: hidden; }
+  .worksheet, .worksheet * { visibility: visible; }
+  .worksheet { position: absolute; top: 0; left: 0; width: 100%; border: none; padding: 0; border-radius: 0; }
+  .ws-controls { display: none !important; }
+  .answer-key { page-break-before: always; }
+}
+@media (max-width: 620px) {
+  .row2, .row3, .row4 { grid-template-columns: 1fr; }
+  table.list { display: block; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🏫 기출 아카이브 &amp; 예상문제 메이커</h1>
+  <p class="subtitle">학교별 기출문제를 모아 분석하고, 출제 패턴을 바탕으로 새 시험범위 지문에서 예상문제를 자동으로 만들어보세요</p>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="archive">🗂️ 기출 아카이브</button>
+    <button class="tab-btn" data-tab="analyze">📝 분석 입력</button>
+    <button class="tab-btn" data-tab="pattern">📊 출제 패턴</button>
+    <button class="tab-btn" data-tab="predict">🎯 예상문제 만들기</button>
+    <button class="tab-btn" data-tab="words">📖 단어 아카이브 <span class="count-badge" id="wordCountBadge">0</span></button>
+  </nav>
+
+  <!-- ══════════════ 탭1: 기출 아카이브 ══════════════ -->
+  <section id="tab-archive" class="tab-panel active">
+    <div class="card">
+      <h2>학교 &amp; 시험 등록</h2>
+      <p class="hint">학교를 등록하고, 그 학교의 시험(연도·학년·시기)을 추가한 뒤 기출문제 <b>이미지 파일 / 분석지 / 분석 샘플</b>을 첨부해서 보관하세요. 파일은 이 브라우저 안에만 저장돼요.</p>
+      <div class="row2" style="align-items:end;">
+        <div class="field"><label>새 학교 이름</label><input type="text" id="newSchoolName" placeholder="예: 한빛고등학교"></div>
+        <div class="field"><button class="btn primary" id="addSchoolBtn">학교 추가</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>시험 추가</h2>
+      <div class="row4">
+        <div class="field"><label>학교</label><select id="examSchoolSel"></select></div>
+        <div class="field"><label>연도</label><input type="number" id="examYear" value="2026" min="2000" max="2100"></div>
+        <div class="field"><label>학년</label>
+          <select id="examGrade"><option>1학년</option><option>2학년</option><option>3학년</option></select>
+        </div>
+        <div class="field"><label>시기</label>
+          <select id="examTerm"><option>1학기 중간</option><option>1학기 기말</option><option>2학기 중간</option><option>2학기 기말</option><option>기타</option></select>
+        </div>
+      </div>
+      <div class="field"><label>시험 범위 메모 (선택)</label><input type="text" id="examScope" placeholder="예: 교과서 3~4과, 모의고사 3월 20~24번, 부교재 Unit 5"></div>
+      <button class="btn primary" id="addExamBtn">시험 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>보관 중인 기출</h2>
+      <div id="examListWrap"></div>
+      <div class="btn-row">
+        <button class="btn" id="exportAllBtn">⬇️ 전체 데이터 백업(JSON)</button>
+        <button class="btn" id="importAllBtn">⬆️ 백업 불러오기</button>
+        <input type="file" id="importAllFile" accept="application/json" style="display:none">
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 탭2: 분석 입력 ══════════════ -->
+  <section id="tab-analyze" class="tab-panel">
+    <div class="card">
+      <h2><span class="step-badge">1</span>분석 프롬프트 만들기 (AI 활용)</h2>
+      <p class="hint">
+        기출 이미지에서 문항·단어를 자동으로 읽어내려면 AI(ChatGPT, Claude 등)의 도움이 필요해요.<br>
+        아래 버튼을 누르면 <b>내 분석 샘플 형식에 맞춘 분석 요청 프롬프트</b>가 만들어져요. 프롬프트를 복사해서 AI 채팅에 붙여넣고 기출 이미지를 함께 올리면, 이 앱이 바로 읽을 수 있는 형식으로 분석 결과가 나옵니다.
+      </p>
+      <div class="field">
+        <label>분석 샘플 (선택 — 갖고 계신 분석지 샘플의 형식/항목을 붙여넣으면 프롬프트에 반영돼요)</label>
+        <textarea id="samplePaste" placeholder="예: 우리 분석지는 문항번호 / 유형 / 출처 / 배점 / 핵심단어 순으로 정리합니다..." style="min-height:80px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="makePromptBtn">분석 프롬프트 생성</button>
+      </div>
+      <div id="promptWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step-badge">2</span>분석 결과 붙여넣기</h2>
+      <p class="hint">
+        AI가 출력한 분석 결과(또는 직접 작성한 분석)를 붙여넣으세요. 두 가지를 자동으로 추출해요:<br>
+        · <b>문항 분석</b>: <code>1. 빈칸추론 | 출처: 교과서 3과 | 3점</code> 처럼 번호로 시작하는 줄<br>
+        · <b>단어</b>: <code>abandon - 버리다, 포기하다</code> 처럼 영어단어와 뜻이 있는 줄 (탭·대시·콜론 구분 모두 인식)
+      </p>
+      <div class="field"><label>분석을 연결할 시험</label><select id="analyzeExamSel"></select></div>
+      <div class="field"><textarea id="analysisPaste" placeholder="여기에 분석 결과를 붙여넣으세요..." style="min-height:180px;"></textarea></div>
+      <div class="btn-row">
+        <button class="btn primary" id="parseAnalysisBtn">🔍 자동 분석하기</button>
+        <button class="btn" id="loadAnalysisSampleBtn">예시 데이터 넣어보기</button>
+      </div>
+      <div id="analysisPreviewWrap"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 탭3: 출제 패턴 ══════════════ -->
+  <section id="tab-pattern" class="tab-panel">
+    <div class="card">
+      <h2>학교별 출제 패턴</h2>
+      <p class="hint">아카이브에 쌓인 문항 분석을 바탕으로, 학교별로 어떤 유형이 얼마나 자주 나오는지 자동으로 집계해요. 이 패턴이 예상문제의 유형 배분에 그대로 쓰입니다.</p>
+      <div class="field"><label>학교 선택</label><select id="patternSchoolSel"></select></div>
+      <div id="patternWrap"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 탭4: 예상문제 만들기 ══════════════ -->
+  <section id="tab-predict" class="tab-panel">
+    <div class="card">
+      <h2><span class="step-badge">1</span>시험범위 지문 넣기</h2>
+      <p class="hint">
+        새 시험 범위의 지문(영어 본문)을 붙여넣으세요. 지문이 여러 개라면 지문 사이에 <code>===</code> 한 줄을 넣어 구분해주세요. (빈 줄 2번으로도 구분돼요)
+      </p>
+      <div class="row2">
+        <div class="field"><label>학교 (출제 패턴 적용)</label><select id="predictSchoolSel"></select></div>
+        <div class="field"><label>총 문항 수 (자동 배분 기준)</label><input type="number" id="predictCount" value="10" min="1" max="50"></div>
+      </div>
+      <div class="field"><textarea id="passageInput" placeholder="여기에 시험범위 지문을 붙여넣으세요...&#10;&#10;===&#10;&#10;(다음 지문)" style="min-height:200px;"></textarea></div>
+      <div class="btn-row">
+        <button class="btn" id="applyPatternBtn">📊 패턴대로 유형 자동 배분</button>
+        <button class="btn" id="loadPassageSampleBtn">예시 지문 넣어보기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step-badge">2</span>유형별 문항 수</h2>
+      <p class="hint">자동 배분 버튼을 누르면 학교 패턴에 맞춰 채워져요. 직접 숫자를 고쳐도 됩니다.</p>
+      <div class="type-count-grid" id="typeCountGrid"></div>
+      <div class="field" style="margin-top:0.85rem;"><label>시험지 제목</label><input type="text" id="predictTitle" value="영어 예상문제"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="generatePredictBtn">🎯 예상문제 만들기</button>
+      </div>
+      <div id="predictNoticeWrap"></div>
+    </div>
+
+    <div id="predictWorksheetWrap"></div>
+
+    <div class="card">
+      <h2><span class="step-badge">3</span>고난도 유형은 AI 프롬프트로 (주제·제목·요지·내용일치·요약)</h2>
+      <p class="hint">
+        선지 4~5개를 자연스럽게 만들어야 하는 유형은 알고리즘만으로는 품질이 낮아요. 아래 버튼으로 <b>학교 패턴 + 지문 + 기출 단어</b>가 모두 담긴 출제 요청 프롬프트를 만들어 AI에 붙여넣으면 나머지 유형까지 완성할 수 있어요.
+      </p>
+      <button class="btn" id="makeGenPromptBtn">✨ AI 출제 프롬프트 생성</button>
+      <div id="genPromptWrap"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 탭5: 단어 아카이브 ══════════════ -->
+  <section id="tab-words" class="tab-panel">
+    <div class="card">
+      <h2>기출 단어 아카이브</h2>
+      <p class="hint">분석에서 추출된 단어(단어/뜻)가 학교·시험별로 쌓여요. 여러 시험에 반복해서 나온 단어는 <span class="tag warn">재출제 ★</span> 표시가 붙어요.</p>
+      <div class="row2">
+        <div class="field"><input type="text" id="wordSearchBox" placeholder="단어 또는 뜻으로 검색..."></div>
+        <div class="field"><select id="wordSchoolFilter"></select></div>
+      </div>
+      <div id="wordListWrap"></div>
+      <div class="btn-row">
+        <button class="btn" id="exportWordsBtn">⬇️ 단어장 앱(sally)용 JSON 내보내기</button>
+        <button class="btn danger" id="clearWordsBtn">🗑️ 단어 전체 삭제</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ═══════════════════ 저장소 ═══════════════════ */
+const K_SCHOOLS = 'ta_schools', K_EXAMS = 'ta_exams', K_WORDS = 'ta_words';
+function load(key) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+function save(key, v) { localStorage.setItem(key, JSON.stringify(v)); }
+let schools = load(K_SCHOOLS);
+let exams = load(K_EXAMS);
+let words = load(K_WORDS);
+function genId(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* 파일(이미지) 저장은 용량이 커서 IndexedDB 사용 */
+let db = null;
+const dbReady = new Promise(resolve => {
+  const req = indexedDB.open('examArchiveFiles', 1);
+  req.onupgradeneeded = () => {
+    const store = req.result.createObjectStore('files', { keyPath: 'id' });
+    store.createIndex('byExam', 'examId');
+  };
+  req.onsuccess = () => { db = req.result; resolve(); };
+  req.onerror = () => { alert('파일 저장소를 열지 못했어요. 파일 첨부 기능이 제한됩니다.'); resolve(); };
+});
+function idbSaveFile(rec) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').put(rec);
+    tx.oncomplete = res; tx.onerror = rej;
+  });
+}
+function idbListFiles(examId) {
+  return new Promise((res) => {
+    if (!db) return res([]);
+    const out = [];
+    const idx = db.transaction('files').objectStore('files').index('byExam');
+    idx.openCursor(IDBKeyRange.only(examId)).onsuccess = e => {
+      const cur = e.target.result;
+      if (cur) { out.push(cur.value); cur.continue(); } else res(out);
+    };
+  });
+}
+function idbDeleteFile(id) {
+  return new Promise((res) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete = res;
+  });
+}
+function idbDeleteExamFiles(examId) {
+  return idbListFiles(examId).then(list => Promise.all(list.map(f => idbDeleteFile(f.id))));
+}
+
+/* ═══════════════════ 문제 유형 정의 ═══════════════════ */
+const QTYPES = [
+  { key: 'blank',      label: '빈칸추론',     kws: ['빈칸'], auto: true },
+  { key: 'grammar',    label: '어법',         kws: ['어법', '문법'], auto: true },
+  { key: 'vocab',      label: '어휘',         kws: ['어휘'], auto: true },
+  { key: 'order',      label: '순서배열',     kws: ['순서', '배열'], auto: true },
+  { key: 'insert',     label: '문장삽입',     kws: ['삽입'], auto: true },
+  { key: 'irrelevant', label: '무관한 문장',  kws: ['무관', '흐름'], auto: true },
+  { key: 'wordtest',   label: '단어 뜻 쓰기', kws: ['단어시험', '뜻쓰기'], auto: true },
+  { key: 'topic',      label: '주제',         kws: ['주제'], auto: false },
+  { key: 'title',      label: '제목',         kws: ['제목'], auto: false },
+  { key: 'gist',       label: '요지/주장',    kws: ['요지', '주장'], auto: false },
+  { key: 'match',      label: '내용일치',     kws: ['일치', '불일치'], auto: false },
+  { key: 'summary',    label: '요약문',       kws: ['요약'], auto: false },
+  { key: 'reference',  label: '지칭추론',     kws: ['지칭'], auto: false },
+  { key: 'mood',       label: '심경/분위기',  kws: ['심경', '분위기'], auto: false },
+  { key: 'subjective', label: '서술형/영작',  kws: ['서술', '영작', '쓰기', '조건'], auto: false },
+  { key: 'etc',        label: '기타',         kws: [], auto: false }
+];
+function typeByKey(k) { return QTYPES.find(t => t.key === k); }
+function matchType(text) {
+  for (const t of QTYPES) if (t.kws.some(kw => text.includes(kw))) return t.key;
+  if (/단어/.test(text)) return 'wordtest';
+  return 'etc';
+}
+const CHOICE_LABELS = ['①', '②', '③', '④', '⑤'];
+
+/* ═══════════════════ 공통 유틸 ═══════════════════ */
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function sample(arr, n) { return shuffle(arr).slice(0, n); }
+function splitList(str) {
+  if (!str) return [];
+  return String(str).split(/[,\/;、，]+/).map(s => s.trim()).filter(Boolean);
+}
+function examLabel(ex) {
+  const sc = schools.find(s => s.id === ex.schoolId);
+  return `${sc ? sc.name : '?'} · ${ex.year} ${ex.grade} ${ex.term}`;
+}
+function splitSentences(text) {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  const m = cleaned.match(/[^.!?]+[.!?]+["')\]]?/g);
+  return m ? m.map(s => s.trim()).filter(Boolean) : (cleaned ? [cleaned] : []);
+}
+const STOPWORDS = new Set(('the,a,an,and,or,but,so,of,to,in,on,at,by,for,with,from,as,is,are,was,were,be,been,being,am,do,does,did,have,has,had,will,would,can,could,may,might,must,shall,should,not,no,nor,it,its,this,that,these,those,he,she,they,we,you,i,his,her,their,our,your,my,me,him,them,us,who,whom,whose,which,what,when,where,why,how,there,here,than,then,if,because,while,about,into,over,under,between,through,after,before,during,also,just,only,very,more,most,much,many,some,any,all,each,every,other,another,such,own,same,too,out,up,down,off,again,once,new,one,two,three,first,last,get,got,make,made,take,took,go,went,come,came,see,saw,say,said,know,knew,think,thought,time,people,way,thing,things,even').split(','));
+function contentWords(text) {
+  return (text.match(/[A-Za-z][A-Za-z'-]{2,}/g) || []).filter(w => !STOPWORDS.has(w.toLowerCase()));
+}
+
+/* ═══════════════════ 탭 전환 ═══════════════════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ═══════════════════ 탭1: 아카이브 ═══════════════════ */
+let openExams = new Set();
+
+document.getElementById('addSchoolBtn').addEventListener('click', () => {
+  const name = document.getElementById('newSchoolName').value.trim();
+  if (!name) { alert('학교 이름을 입력해주세요.'); return; }
+  if (schools.some(s => s.name === name)) { alert('이미 등록된 학교예요.'); return; }
+  schools.push({ id: genId('s'), name });
+  save(K_SCHOOLS, schools);
+  document.getElementById('newSchoolName').value = '';
+  renderAll();
+});
+
+document.getElementById('addExamBtn').addEventListener('click', () => {
+  const schoolId = document.getElementById('examSchoolSel').value;
+  if (!schoolId) { alert('먼저 학교를 등록해주세요.'); return; }
+  const exam = {
+    id: genId('e'),
+    schoolId,
+    year: parseInt(document.getElementById('examYear').value, 10) || new Date().getFullYear(),
+    grade: document.getElementById('examGrade').value,
+    term: document.getElementById('examTerm').value,
+    scope: document.getElementById('examScope').value.trim(),
+    questions: [],
+    createdAt: Date.now()
+  };
+  exams.push(exam);
+  save(K_EXAMS, exams);
+  openExams.add(exam.id);
+  document.getElementById('examScope').value = '';
+  renderAll();
+});
+
+function renderSchoolSelects() {
+  const opts = schools.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  document.getElementById('examSchoolSel').innerHTML = opts || '<option value="">학교를 먼저 등록하세요</option>';
+  document.getElementById('patternSchoolSel').innerHTML = opts || '<option value="">학교 없음</option>';
+  document.getElementById('predictSchoolSel').innerHTML = opts || '<option value="">학교 없음</option>';
+  document.getElementById('wordSchoolFilter').innerHTML = '<option value="">전체 학교</option>' + opts;
+  const sortedExams = exams.slice().sort((a, b) => b.createdAt - a.createdAt);
+  document.getElementById('analyzeExamSel').innerHTML =
+    sortedExams.map(ex => `<option value="${ex.id}">${escapeHtml(examLabel(ex))}</option>`).join('') ||
+    '<option value="">아카이브 탭에서 시험을 먼저 등록하세요</option>';
+}
+
+async function renderExamList() {
+  const wrap = document.getElementById('examListWrap');
+  if (exams.length === 0) {
+    wrap.innerHTML = '<p class="empty-note">아직 등록된 시험이 없어요. 위에서 학교와 시험을 추가해보세요.</p>';
+    return;
+  }
+  const sorted = exams.slice().sort((a, b) => b.year - a.year || b.createdAt - a.createdAt);
+  const blocks = await Promise.all(sorted.map(async ex => {
+    const isOpen = openExams.has(ex.id);
+    const wCount = words.filter(w => w.examId === ex.id).length;
+    let body = '';
+    if (isOpen) {
+      await dbReady;
+      const files = await idbListFiles(ex.id);
+      const kinds = [['original', '📄 기출문제 원본'], ['analysis', '📝 분석지'], ['sample', '📋 분석 샘플']];
+      const filesHtml = kinds.map(([kind, label]) => {
+        const list = files.filter(f => f.kind === kind);
+        const thumbs = list.map(f => {
+          const isImg = (f.type || '').startsWith('image/');
+          const url = URL.createObjectURL(f.blob);
+          return `<div class="thumb">
+            ${isImg
+              ? `<img src="${url}" onclick="openViewer('${url}')" alt="">`
+              : `<div class="file-chip" onclick="downloadFile('${f.id}')">📎</div>`}
+            <button class="thumb-del" onclick="deleteFileFromExam('${f.id}','${ex.id}')">✕</button>
+            <div class="thumb-name">${escapeHtml(f.name)}</div>
+          </div>`;
+        }).join('');
+        return `<div class="kind-label">${label} <span class="muted">(${list.length})</span></div>
+          <div class="thumb-grid">${thumbs || '<span class="empty-note">파일 없음</span>'}</div>
+          <div class="btn-row">
+            <button class="btn small" onclick="pickFiles('${ex.id}','${kind}')">＋ 파일 첨부</button>
+          </div>`;
+      }).join('');
+      const qHtml = ex.questions && ex.questions.length
+        ? `<table class="list"><thead><tr><th>번호</th><th>유형</th><th>출처</th><th>배점</th></tr></thead><tbody>` +
+          ex.questions.map(q => `<tr><td>${q.num}</td><td>${escapeHtml(typeByKey(q.type)?.label || q.type)}</td><td>${escapeHtml(q.source || '-')}</td><td>${q.points ? q.points + '점' : '-'}</td></tr>`).join('') +
+          `</tbody></table>`
+        : '<p class="empty-note">아직 문항 분석이 없어요. "분석 입력" 탭에서 추가해보세요.</p>';
+      body = `<div class="exam-body">
+        ${ex.scope ? `<p class="hint" style="margin-bottom:0.5rem;">범위: ${escapeHtml(ex.scope)}</p>` : ''}
+        ${filesHtml}
+        <h3>문항 분석 (${(ex.questions || []).length}문항) · 추출 단어 ${wCount}개</h3>
+        ${qHtml}
+        <div class="btn-row">
+          <button class="btn small danger" onclick="deleteExam('${ex.id}')">이 시험 삭제</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="exam-block">
+      <div class="exam-header" onclick="toggleExam('${ex.id}')">
+        <span class="exam-toggle">${isOpen ? '▾' : '▸'}</span>
+        <span class="exam-title">${escapeHtml(examLabel(ex))}</span>
+        <span class="exam-meta">문항 ${(ex.questions || []).length} · 단어 ${wCount}</span>
+      </div>
+      ${body}
+    </div>`;
+  }));
+  wrap.innerHTML = blocks.join('');
+}
+function toggleExam(id) {
+  if (openExams.has(id)) openExams.delete(id); else openExams.add(id);
+  renderExamList();
+}
+function deleteExam(id) {
+  const ex = exams.find(e => e.id === id);
+  if (!ex) return;
+  if (!confirm(`"${examLabel(ex)}" 시험과 첨부파일, 추출 단어를 모두 삭제할까요? 되돌릴 수 없습니다.`)) return;
+  exams = exams.filter(e => e.id !== id);
+  words = words.filter(w => w.examId !== id);
+  save(K_EXAMS, exams); save(K_WORDS, words);
+  idbDeleteExamFiles(id);
+  renderAll();
+}
+function pickFiles(examId, kind) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.multiple = true;
+  input.accept = 'image/*,.pdf';
+  input.onchange = async () => {
+    await dbReady;
+    if (!db) { alert('파일 저장소를 사용할 수 없어요.'); return; }
+    for (const f of input.files) {
+      await idbSaveFile({ id: genId('f'), examId, kind, name: f.name, type: f.type, blob: f });
+    }
+    renderExamList();
+  };
+  input.click();
+}
+async function deleteFileFromExam(fileId, examId) {
+  if (!confirm('이 파일을 삭제할까요?')) return;
+  await idbDeleteFile(fileId);
+  renderExamList();
+}
+function downloadFile(fileId) {
+  db.transaction('files').objectStore('files').get(fileId).onsuccess = e => {
+    const f = e.target.result;
+    if (!f) return;
+    const url = URL.createObjectURL(f.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = f.name; a.click();
+    URL.revokeObjectURL(url);
+  };
+}
+function openViewer(url) {
+  const ov = document.createElement('div');
+  ov.className = 'viewer-overlay';
+  ov.innerHTML = `<img src="${url}">`;
+  ov.onclick = () => ov.remove();
+  document.body.appendChild(ov);
+}
+
+/* 백업 / 복원 */
+document.getElementById('exportAllBtn').addEventListener('click', () => {
+  const data = { schools, exams, words, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'exam-archive-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importAllBtn').addEventListener('click', () => document.getElementById('importAllFile').click());
+document.getElementById('importAllFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !Array.isArray(data.schools)) throw new Error('bad');
+      if (!confirm('백업을 불러오면 현재 데이터에 병합돼요. 계속할까요?')) return;
+      data.schools.forEach(s => { if (!schools.some(x => x.name === s.name)) schools.push(s); });
+      data.exams.forEach(ex => { if (!exams.some(x => x.id === ex.id)) exams.push(ex); });
+      (data.words || []).forEach(w => { if (!words.some(x => x.id === w.id)) words.push(w); });
+      save(K_SCHOOLS, schools); save(K_EXAMS, exams); save(K_WORDS, words);
+      renderAll();
+      alert('불러오기 완료! (첨부 파일은 백업에 포함되지 않아요)');
+    } catch (err) { alert('올바른 백업 파일이 아니에요.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ═══════════════════ 탭2: 분석 입력 ═══════════════════ */
+document.getElementById('makePromptBtn').addEventListener('click', () => {
+  const sample = document.getElementById('samplePaste').value.trim();
+  const typeList = QTYPES.filter(t => t.key !== 'etc').map(t => t.label).join(', ');
+  const prompt =
+`너는 영어 내신 기출문제 분석 전문가야. 첨부한 기출문제 이미지(또는 텍스트)를 보고 아래 형식 "그대로" 분석해줘. 다른 설명은 붙이지 마.
+
+[문항 분석]
+문항번호. 유형 | 출처: (교과서/모의고사/부교재 등 지문 출처) | 배점
+유형은 다음 중에서 골라: ${typeList}
+예시)
+1. 빈칸추론 | 출처: 교과서 3과 | 3점
+2. 어법 | 출처: 3월 모의고사 21번 | 2.5점
+
+[단어]
+시험에 나온 핵심 단어를 한 줄에 하나씩, "단어 - 뜻" 형식으로. 동의어가 있으면 뒤에 (동의어: ...) 붙여줘.
+예시)
+abandon - 버리다, 포기하다 (동의어: desert, forsake)
+significant - 중요한
+${sample ? `
+참고로 내가 쓰는 분석지 샘플 형식은 아래와 같아. 위 형식을 지키되, 분석의 관점(항목·상세함)은 이 샘플을 따라줘:
+---
+${sample}
+---` : ''}
+모든 문항을 빠짐없이 분석하고, 단어는 시험 대비에 중요한 것 위주로 골라줘.`;
+  document.getElementById('promptWrap').innerHTML = `
+    <div class="field" style="margin-top:0.75rem;">
+      <label>생성된 프롬프트 (복사해서 AI 채팅에 기출 이미지와 함께 붙여넣으세요)</label>
+      <textarea id="promptOut" readonly style="min-height:200px;">${escapeHtml(prompt)}</textarea>
+    </div>
+    <button class="btn primary small" onclick="copyText('promptOut')">📋 프롬프트 복사</button>`;
+});
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  el.select();
+  navigator.clipboard.writeText(el.value).then(() => alert('복사되었어요!')).catch(() => {
+    alert('자동 복사에 실패했어요. 텍스트가 선택되어 있으니 Ctrl+C(또는 Cmd+C)로 복사해주세요.');
+  });
+}
+
+document.getElementById('loadAnalysisSampleBtn').addEventListener('click', () => {
+  document.getElementById('analysisPaste').value =
+`[문항 분석]
+1. 빈칸추론 | 출처: 교과서 3과 | 3점
+2. 어법 | 출처: 교과서 3과 | 2.5점
+3. 순서배열 | 출처: 3월 모의고사 23번 | 3점
+4. 어휘 | 출처: 교과서 4과 | 2점
+5. 문장삽입 | 출처: 부교재 Unit 5 | 3점
+6. 제목 | 출처: 3월 모의고사 24번 | 2점
+7. 내용일치 | 출처: 교과서 4과 | 2점
+8. 서술형/영작 | 출처: 교과서 3과 | 5점
+
+[단어]
+abandon - 버리다, 포기하다 (동의어: desert, forsake)
+significant - 중요한, 상당한
+sustain - 유지하다, 지속하다 (동의어: maintain)
+inevitable - 피할 수 없는
+perspective - 관점, 시각 (동의어: viewpoint)
+demonstrate - 보여주다, 입증하다`;
+});
+
+let parsedAnalysis = null;
+
+document.getElementById('parseAnalysisBtn').addEventListener('click', () => {
+  const raw = document.getElementById('analysisPaste').value;
+  parsedAnalysis = parseAnalysisText(raw);
+  renderAnalysisPreview();
+});
+
+function parseAnalysisText(raw) {
+  const qs = [], ws = [];
+  const lines = raw.split(/\r?\n/);
+  const synRe = /[\(（]\s*(?:동의어|유의어|syn(?:onyms?)?)\s*[:：]\s*([^)）]*)[\)）]/i;
+  lines.forEach(rawLine => {
+    let line = rawLine.trim();
+    if (!line) return;
+    if (/^\[.*\]$/.test(line)) return;                       // [문항 분석] 같은 섹션 제목
+    if (/^(문항|단어|어휘)\s*(분석|목록)?\s*[:：]?$/.test(line)) return;
+    if (/^[-=]{3,}$/.test(line)) return;
+
+    const numMatch = line.match(/^(\d+)\s*[.)번]\s*(.+)$/);
+    const rest = numMatch ? numMatch[2].trim() : line;
+    const hasKorean = /[가-힣]/.test(rest);
+    const typeKey = matchType(rest.split(/[|｜]/)[0]);
+
+    // 유형 키워드가 있는 번호 줄 → 문항 분석
+    if (numMatch && typeKey !== 'etc' && !/^[A-Za-z][A-Za-z'-]*\s*[-–:—\t]/.test(rest)) {
+      const parts = rest.split(/[|｜/]/).map(p => p.trim()).filter(Boolean);
+      let source = '', points = null;
+      parts.slice(1).forEach(p => {
+        const pm = p.match(/(\d+(?:\.\d+)?)\s*점/);
+        if (pm) { points = parseFloat(pm[1]); return; }
+        source = p.replace(/^출처\s*[:：]\s*/, '');
+      });
+      qs.push({ num: parseInt(numMatch[1], 10), type: typeKey, source, points });
+      return;
+    }
+
+    // "영어단어 - 뜻" 꼴 → 단어
+    let wordLine = rest;
+    let synonyms = [];
+    const sm = wordLine.match(synRe);
+    if (sm) { synonyms = splitList(sm[1]); wordLine = wordLine.replace(synRe, '').trim(); }
+    let cols;
+    if (wordLine.includes('\t')) cols = wordLine.split('\t').map(s => s.trim());
+    else if (/\s[-–—:]\s/.test(wordLine)) cols = wordLine.split(/\s*[-–—:]\s*/).map(s => s.trim());
+    else if (/ {2,}/.test(wordLine)) cols = wordLine.split(/ {2,}/).map(s => s.trim());
+    else cols = null;
+    if (cols && cols.length >= 2 && /^[A-Za-z][A-Za-z' -]*$/.test(cols[0]) && /[가-힣]/.test(cols[1])) {
+      ws.push({ word: cols[0].trim(), meaning: cols.slice(1).join(', '), synonyms, include: true });
+      return;
+    }
+    // 번호는 있지만 유형을 못 찾은 줄 → 기타 문항으로
+    if (numMatch && hasKorean) {
+      qs.push({ num: parseInt(numMatch[1], 10), type: 'etc', source: rest, points: null });
+    }
+  });
+  return { questions: qs, words: ws };
+}
+
+function renderAnalysisPreview() {
+  const wrap = document.getElementById('analysisPreviewWrap');
+  if (!parsedAnalysis || (parsedAnalysis.questions.length === 0 && parsedAnalysis.words.length === 0)) {
+    wrap.innerHTML = '<p class="empty-note" style="margin-top:0.75rem;">분석된 내용이 없어요. 형식을 확인하고 다시 시도해주세요.</p>';
+    return;
+  }
+  const qRows = parsedAnalysis.questions.map((q, i) => `
+    <tr>
+      <td>${q.num}</td>
+      <td><select onchange="parsedAnalysis.questions[${i}].type=this.value">${QTYPES.map(t => `<option value="${t.key}" ${t.key === q.type ? 'selected' : ''}>${t.label}</option>`).join('')}</select></td>
+      <td><input type="text" value="${escapeAttr(q.source || '')}" oninput="parsedAnalysis.questions[${i}].source=this.value"></td>
+      <td style="width:80px;"><input type="number" step="0.5" value="${q.points ?? ''}" oninput="parsedAnalysis.questions[${i}].points=parseFloat(this.value)||null"></td>
+    </tr>`).join('');
+  const wRows = parsedAnalysis.words.map((w, i) => `
+    <tr>
+      <td style="width:26px;text-align:center;"><input type="checkbox" ${w.include ? 'checked' : ''} onchange="parsedAnalysis.words[${i}].include=this.checked"></td>
+      <td><input type="text" value="${escapeAttr(w.word)}" oninput="parsedAnalysis.words[${i}].word=this.value"></td>
+      <td><input type="text" value="${escapeAttr(w.meaning)}" oninput="parsedAnalysis.words[${i}].meaning=this.value"></td>
+      <td><input type="text" value="${escapeAttr(w.synonyms.join(', '))}" oninput="parsedAnalysis.words[${i}].synonyms=splitList(this.value)" placeholder="동의어"></td>
+    </tr>`).join('');
+  wrap.innerHTML = `
+    ${parsedAnalysis.questions.length ? `
+    <h3>문항 분석 (${parsedAnalysis.questions.length}문항)</h3>
+    <table class="list"><thead><tr><th>번호</th><th>유형</th><th>출처</th><th>배점</th></tr></thead><tbody>${qRows}</tbody></table>` : ''}
+    ${parsedAnalysis.words.length ? `
+    <h3>추출 단어 (${parsedAnalysis.words.length}개)</h3>
+    <table class="list"><thead><tr><th></th><th>단어</th><th>뜻</th><th>동의어</th></tr></thead><tbody>${wRows}</tbody></table>` : ''}
+    <div class="btn-row">
+      <button class="btn primary" id="commitAnalysisBtn">✅ 이 분석을 아카이브에 저장</button>
+    </div>`;
+  document.getElementById('commitAnalysisBtn').addEventListener('click', commitAnalysis);
+}
+
+function commitAnalysis() {
+  const examId = document.getElementById('analyzeExamSel').value;
+  const ex = exams.find(e => e.id === examId);
+  if (!ex) { alert('분석을 연결할 시험을 선택해주세요. (아카이브 탭에서 시험을 먼저 등록)'); return; }
+  if (parsedAnalysis.questions.length) {
+    if (ex.questions && ex.questions.length &&
+        !confirm('이 시험에는 이미 문항 분석이 있어요. 새 분석으로 덮어쓸까요? (취소하면 문항은 그대로 두고 단어만 추가돼요)')) {
+      // 문항은 유지
+    } else {
+      ex.questions = parsedAnalysis.questions;
+    }
+  }
+  let added = 0, skipped = 0;
+  parsedAnalysis.words.filter(w => w.include && w.word.trim()).forEach(w => {
+    const dup = words.some(x => x.examId === examId && x.word.toLowerCase() === w.word.trim().toLowerCase());
+    if (dup) { skipped++; return; }
+    words.push({
+      id: genId('w'),
+      schoolId: ex.schoolId,
+      examId,
+      word: w.word.trim(),
+      meaning: w.meaning.trim(),
+      synonyms: w.synonyms || [],
+      createdAt: Date.now()
+    });
+    added++;
+  });
+  save(K_EXAMS, exams); save(K_WORDS, words);
+  parsedAnalysis = null;
+  document.getElementById('analysisPreviewWrap').innerHTML = '';
+  document.getElementById('analysisPaste').value = '';
+  renderAll();
+  alert(`저장 완료! 문항 ${ex.questions.length}개, 단어 ${added}개 추가` + (skipped ? ` (${skipped}개 중복 건너뜀)` : ''));
+}
+
+/* ═══════════════════ 탭3: 출제 패턴 ═══════════════════ */
+function schoolPattern(schoolId) {
+  const scExams = exams.filter(e => e.schoolId === schoolId && e.questions && e.questions.length);
+  const counts = {}, points = {};
+  let total = 0;
+  scExams.forEach(ex => {
+    ex.questions.forEach(q => {
+      counts[q.type] = (counts[q.type] || 0) + 1;
+      if (q.points) points[q.type] = (points[q.type] || 0) + q.points;
+      total++;
+    });
+  });
+  return { examCount: scExams.length, counts, points, total };
+}
+function repeatedWords(schoolId) {
+  const byWord = {};
+  words.filter(w => !schoolId || w.schoolId === schoolId).forEach(w => {
+    const key = w.word.toLowerCase();
+    if (!byWord[key]) byWord[key] = { word: w.word, meaning: w.meaning, examIds: new Set() };
+    byWord[key].examIds.add(w.examId);
+  });
+  return Object.values(byWord).filter(x => x.examIds.size >= 2)
+    .sort((a, b) => b.examIds.size - a.examIds.size);
+}
+
+function renderPattern() {
+  const schoolId = document.getElementById('patternSchoolSel').value;
+  const wrap = document.getElementById('patternWrap');
+  if (!schoolId) { wrap.innerHTML = '<p class="empty-note">학교를 먼저 등록해주세요.</p>'; return; }
+  const p = schoolPattern(schoolId);
+  if (p.total === 0) {
+    wrap.innerHTML = '<p class="empty-note" style="margin-top:0.5rem;">이 학교의 문항 분석이 아직 없어요. "분석 입력" 탭에서 기출 분석을 추가하면 패턴이 나타나요.</p>';
+    return;
+  }
+  const max = Math.max(...Object.values(p.counts));
+  const bars = QTYPES.filter(t => p.counts[t.key])
+    .sort((a, b) => p.counts[b.key] - p.counts[a.key])
+    .map(t => {
+      const c = p.counts[t.key];
+      const pct = Math.round(c / p.total * 100);
+      return `<div class="bar-row">
+        <span class="bar-label">${t.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c / max * 100)}%"></div></div>
+        <span class="bar-val">${c}문항 (${pct}%)</span>
+      </div>`;
+    }).join('');
+  const reps = repeatedWords(schoolId);
+  const repHtml = reps.length
+    ? `<h3>재출제 단어 (2회 이상 등장 — 또 나올 가능성이 높아요)</h3>
+       <div>${reps.slice(0, 30).map(r => `<span class="tag warn">★${r.examIds.size} ${escapeHtml(r.word)} <span class="muted">${escapeHtml(r.meaning)}</span></span>`).join(' ')}</div>`
+    : '';
+  wrap.innerHTML = `
+    <p class="hint" style="margin-top:0.5rem;">분석된 시험 ${p.examCount}회 · 총 ${p.total}문항 기준</p>
+    ${bars}
+    ${repHtml}`;
+}
+document.getElementById('patternSchoolSel').addEventListener('change', renderPattern);
+
+/* ═══════════════════ 탭4: 예상문제 ═══════════════════ */
+const AUTO_TYPES = QTYPES.filter(t => t.auto);
+
+function renderTypeCountGrid(recommend) {
+  const grid = document.getElementById('typeCountGrid');
+  grid.innerHTML = AUTO_TYPES.map(t => {
+    const rec = recommend && recommend[t.key] ? recommend[t.key] : 0;
+    return `<div class="type-count-item">
+      <label>${t.label}</label>
+      <input type="number" min="0" max="20" id="tc-${t.key}" value="${rec}">
+      ${recommend ? `<div class="rec">${rec > 0 ? '패턴 추천: ' + rec : '패턴상 드묾'}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('applyPatternBtn').addEventListener('click', () => {
+  const schoolId = document.getElementById('predictSchoolSel').value;
+  const total = Math.max(1, parseInt(document.getElementById('predictCount').value, 10) || 10);
+  const p = schoolId ? schoolPattern(schoolId) : { total: 0, counts: {} };
+  const recommend = {};
+  if (p.total > 0) {
+    // 자동 생성 가능한 유형의 비중만으로 정규화해서 배분
+    const autoTotal = AUTO_TYPES.reduce((s, t) => s + (p.counts[t.key] || 0), 0);
+    if (autoTotal > 0) {
+      let assigned = 0;
+      const shares = AUTO_TYPES.map(t => ({ key: t.key, share: (p.counts[t.key] || 0) / autoTotal }));
+      shares.forEach(s => { recommend[s.key] = Math.floor(s.share * total); assigned += recommend[s.key]; });
+      // 남는 문항은 비중 큰 순서로 배분
+      shares.sort((a, b) => b.share - a.share);
+      let i = 0;
+      while (assigned < total && shares.length) {
+        if (shares[i % shares.length].share > 0) { recommend[shares[i % shares.length].key]++; assigned++; }
+        i++;
+        if (i > 100) break;
+      }
+    }
+  }
+  if (Object.keys(recommend).length === 0 || Object.values(recommend).every(v => v === 0)) {
+    // 패턴 없으면 기본 배분
+    const base = ['blank', 'grammar', 'vocab', 'order', 'insert', 'wordtest'];
+    let assigned = 0, i = 0;
+    base.forEach(k => recommend[k] = 0);
+    while (assigned < total) { recommend[base[i % base.length]]++; assigned++; i++; }
+    document.getElementById('predictNoticeWrap').innerHTML =
+      '<div class="warn-box">이 학교의 기출 분석이 아직 없어서 기본 배분을 적용했어요. 기출 분석이 쌓이면 학교 패턴대로 배분돼요.</div>';
+  } else {
+    document.getElementById('predictNoticeWrap').innerHTML =
+      '<div class="info-box">학교 출제 패턴(자동 생성 가능한 유형 기준)에 맞춰 배분했어요. 주제·제목 등 고난도 유형은 아래 3번의 AI 프롬프트를 활용하세요.</div>';
+  }
+  renderTypeCountGrid(recommend);
+});
+
+document.getElementById('loadPassageSampleBtn').addEventListener('click', () => {
+  document.getElementById('passageInput').value =
+`Many people believe that success depends on talent alone. However, recent research demonstrates that consistent effort plays a more significant role. Students who sustain their daily study habits tend to achieve better results than those who rely only on natural ability. This finding offers a new perspective on education. Teachers should encourage learners to build small habits instead of seeking quick results. In the end, the power of steady practice is inevitable in any field.
+
+===
+
+The ocean covers more than seventy percent of our planet. Despite its importance, humans have explored only a small part of it. Scientists estimate that millions of species remain undiscovered in the deep sea. Protecting this vast environment is not a choice but a necessity. When we abandon our responsibility for the ocean, we put our own future at risk. Therefore, governments and individuals must work together to preserve marine ecosystems.`;
+});
+
+/* ---------- 문제 생성기 ---------- */
+function schoolWordPool(schoolId) {
+  const pool = words.filter(w => !schoolId || w.schoolId === schoolId);
+  return pool.length ? pool : words;
+}
+function findArchiveWordsInPassage(passage, pool) {
+  const found = [];
+  const lower = ' ' + passage.toLowerCase() + ' ';
+  pool.forEach(w => {
+    const re = new RegExp('\\b' + w.word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+    if (re.test(lower)) found.push(w);
+  });
+  return found;
+}
+function pickKeyword(sentence) {
+  const cands = contentWords(sentence).sort((a, b) => b.length - a.length);
+  return cands[0] || null;
+}
+function underlineWord(passage, word) {
+  const re = new RegExp('\\b(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'i');
+  const esc = escapeHtml(passage);
+  return esc.replace(re, '<u class="kw">$1</u>');
+}
+
+function genBlank(passage, ctx) {
+  const sents = splitSentences(passage);
+  if (sents.length < 2) return null;
+  // 뒤쪽 문장 중 내용어가 많은 문장 선택
+  const candIdx = sents.map((s, i) => ({ i, score: contentWords(s).length + (i / sents.length) * 2 }))
+    .filter(x => x.i > 0).sort((a, b) => b.score - a.score)[0];
+  if (!candIdx) return null;
+  const target = sents[candIdx.i];
+  const kw = pickKeyword(target);
+  if (!kw) return null;
+  const blanked = target.replace(new RegExp('\\b' + kw + '\\b'), '＿＿＿＿＿＿');
+  const passageHtml = escapeHtml(sents.map((s, i) => i === candIdx.i ? blanked : s).join(' '));
+  const distractorPool = Array.from(new Set([
+    ...ctx.pool.map(w => w.word),
+    ...contentWords(passage)
+  ].filter(w => w.toLowerCase() !== kw.toLowerCase())));
+  const distractors = sample(distractorPool, 4);
+  if (distractors.length < 3) return null;
+  const options = shuffle([kw, ...distractors.slice(0, 4)]);
+  const ansIdx = options.findIndex(o => o === kw);
+  return {
+    title: '다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?',
+    passageHtml, options,
+    answer: `${CHOICE_LABELS[ansIdx]} ${kw}`
+  };
+}
+
+const GRAMMAR_PAIRS = [
+  ['is', 'are'], ['are', 'is'], ['was', 'were'], ['were', 'was'],
+  ['has', 'have'], ['have', 'has'], ['does', 'do'], ['do', 'does'],
+  ['that', 'what'], ['what', 'that'], ['which', 'who'], ['who', 'which'],
+  ['many', 'much'], ['much', 'many'], ['because', 'because of'],
+  ['during', 'while'], ['despite', 'although'], ['few', 'little'], ['little', 'few']
+];
+function grammarAlt(word) {
+  const lower = word.toLowerCase();
+  const pair = GRAMMAR_PAIRS.find(p => p[0] === lower);
+  if (pair) return pair[1];
+  if (/ing$/.test(lower) && lower.length > 5) return lower.replace(/ing$/, 'ed');
+  if (/[a-z]ed$/.test(lower) && lower.length > 5 && !STOPWORDS.has(lower)) return lower.replace(/ed$/, 'ing');
+  return null;
+}
+function genGrammar(passage) {
+  const tokens = passage.split(/(\s+)/);
+  const spots = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const clean = tokens[i].replace(/[^A-Za-z'-]/g, '');
+    if (!clean) continue;
+    const alt = grammarAlt(clean);
+    if (alt && !spots.some(s => Math.abs(s.i - i) < 8)) spots.push({ i, word: clean, alt });
+    if (spots.length >= 3) break;
+  }
+  if (spots.length < 2) return null;
+  const letters = ['(A)', '(B)', '(C)'];
+  const slotChoices = spots.map(s => shuffle([s.word, s.alt]));
+  let html = '';
+  tokens.forEach((tk, i) => {
+    const spotIdx = spots.findIndex(s => s.i === i);
+    if (spotIdx >= 0) {
+      const s = spots[spotIdx];
+      const pair = slotChoices[spotIdx];
+      const suffix = tk.replace(/^[A-Za-z'-]+/, '');
+      html += `<b>${letters[spotIdx]} [ ${escapeHtml(pair[0])} / ${escapeHtml(pair[1])} ]</b>${escapeHtml(suffix)}`;
+    } else html += escapeHtml(tk);
+  });
+  // 조합 선택지
+  const correctCombo = spots.map(s => s.word);
+  const allCombos = [];
+  const n = spots.length;
+  for (let mask = 0; mask < (1 << n); mask++) {
+    allCombos.push(spots.map((s, j) => (mask >> j) & 1 ? s.alt : s.word));
+  }
+  const wrongs = sample(allCombos.filter(c => c.join('|') !== correctCombo.join('|')), 4);
+  const options = shuffle([correctCombo, ...wrongs]);
+  const fmt = c => c.map((w, j) => `${letters[j]} ${w}`).join('  ');
+  const ansIdx = options.findIndex(c => c.join('|') === correctCombo.join('|'));
+  return {
+    title: '(A), (B)' + (n > 2 ? ', (C)' : '') + '의 각 네모 안에서 어법에 맞는 표현으로 가장 적절한 것은?',
+    passageHtml: html,
+    options: options.map(fmt),
+    answer: `${CHOICE_LABELS[ansIdx]} ${fmt(correctCombo)}`
+  };
+}
+
+function genVocab(passage, ctx) {
+  const found = findArchiveWordsInPassage(passage, ctx.pool).filter(w => w.meaning);
+  if (!found.length) return null;
+  const target = found[Math.floor(Math.random() * found.length)];
+  const otherMeanings = Array.from(new Set(
+    ctx.pool.filter(w => w.meaning && w.word.toLowerCase() !== target.word.toLowerCase()).map(w => w.meaning)
+  ));
+  const distractors = sample(otherMeanings, 4);
+  if (distractors.length < 3) return null;
+  const options = shuffle([target.meaning, ...distractors.slice(0, 4)]);
+  const ansIdx = options.findIndex(o => o === target.meaning);
+  return {
+    title: '다음 글에서 밑줄 친 단어의 뜻으로 가장 적절한 것은?',
+    passageHtml: underlineWord(passage, target.word),
+    options,
+    answer: `${CHOICE_LABELS[ansIdx]} ${target.meaning}`,
+    usedWord: target
+  };
+}
+
+function genOrder(passage) {
+  const sents = splitSentences(passage);
+  if (sents.length < 4) return null;
+  const intro = sents[0];
+  const rest = sents.slice(1);
+  const third = Math.ceil(rest.length / 3);
+  const chunks = [rest.slice(0, third), rest.slice(third, third * 2), rest.slice(third * 2)].filter(c => c.length);
+  if (chunks.length < 3) return null;
+  const labels = ['(A)', '(B)', '(C)'];
+  const order = shuffle([0, 1, 2]);       // 표시 순서: order[표시위치] = 원래 chunk index
+  const displayed = order.map((chunkIdx, pos) => `<p style="margin-bottom:6px;"><b>${labels[pos]}</b> ${escapeHtml(chunks[chunkIdx].join(' '))}</p>`).join('');
+  // 정답: 원래 순서 0,1,2 가 표시 라벨로 뭐였는지
+  const labelOfChunk = {};
+  order.forEach((chunkIdx, pos) => labelOfChunk[chunkIdx] = labels[pos]);
+  const correct = [0, 1, 2].map(ci => labelOfChunk[ci]).join(' - ');
+  const perms = ['(A) - (B) - (C)', '(A) - (C) - (B)', '(B) - (A) - (C)', '(B) - (C) - (A)', '(C) - (A) - (B)', '(C) - (B) - (A)'];
+  const options = [correct, ...sample(perms.filter(p => p !== correct), 4)];
+  const shuffled = shuffle(options);
+  const ansIdx = shuffled.findIndex(o => o === correct);
+  return {
+    title: '주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?',
+    boxedHtml: escapeHtml(intro),
+    passageHtml: displayed,
+    options: shuffled,
+    optionsInline: true,
+    answer: `${CHOICE_LABELS[ansIdx]} ${correct}`
+  };
+}
+
+function genInsert(passage) {
+  const sents = splitSentences(passage);
+  if (sents.length < 5) return null;
+  const removeIdx = 2 + Math.floor(Math.random() * Math.min(3, sents.length - 4));
+  const removed = sents[removeIdx];
+  const others = sents.filter((_, i) => i !== removeIdx);
+  // 앞 5개의 간격에 ①~⑤ 표시. 정답 간격 = removeIdx 위치
+  const gapCount = Math.min(5, others.length);
+  let html = '';
+  others.forEach((s, i) => {
+    if (i >= 1 && i <= gapCount) html += ` <b>( ${CHOICE_LABELS[i - 1]} )</b> `;
+    html += escapeHtml(s) + ' ';
+  });
+  const answerGap = Math.min(Math.max(removeIdx - 1, 0), gapCount - 1);
+  return {
+    title: '글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?',
+    boxedHtml: escapeHtml(removed),
+    passageHtml: html,
+    options: CHOICE_LABELS.slice(0, gapCount),
+    optionsInline: true,
+    answer: CHOICE_LABELS[answerGap]
+  };
+}
+
+function genIrrelevant(passage, ctx) {
+  const sents = splitSentences(passage);
+  if (sents.length < 4 || ctx.passages.length < 2) return null;
+  const otherPassage = ctx.passages.find(p => p !== passage);
+  const foreignSents = splitSentences(otherPassage);
+  if (!foreignSents.length) return null;
+  const foreign = foreignSents[Math.floor(Math.random() * foreignSents.length)];
+  const windowSents = sents.slice(0, 4);
+  const insertPos = 1 + Math.floor(Math.random() * 3);
+  const merged = windowSents.slice(0, insertPos).concat([foreign], windowSents.slice(insertPos));
+  const display = merged.slice(0, 5);
+  const html = (sents[0] ? escapeHtml(sents[0].split(' ').slice(0, 0).join(' ')) : '') +
+    display.map((s, i) => `<b>${CHOICE_LABELS[i]}</b> ${escapeHtml(s)}`).join(' ');
+  const ansIdx = display.findIndex(s => s === foreign);
+  if (ansIdx < 0) return null;
+  return {
+    title: '다음 글에서 전체 흐름과 관계 없는 문장은?',
+    passageHtml: html,
+    options: CHOICE_LABELS.slice(0, display.length),
+    optionsInline: true,
+    answer: CHOICE_LABELS[ansIdx]
+  };
+}
+
+function genWordTest(ctx, count) {
+  // 지문에 등장한 아카이브 단어 우선, 부족하면 재출제 단어로 채움
+  const inPassage = [];
+  ctx.passages.forEach(p => findArchiveWordsInPassage(p, ctx.pool).forEach(w => {
+    if (!inPassage.some(x => x.word.toLowerCase() === w.word.toLowerCase())) inPassage.push(w);
+  }));
+  const reps = repeatedWords(ctx.schoolId).map(r => ({ word: r.word, meaning: r.meaning }));
+  const merged = [...inPassage];
+  reps.forEach(r => { if (!merged.some(x => x.word.toLowerCase() === r.word.toLowerCase())) merged.push(r); });
+  const chosen = sample(merged.filter(w => w.meaning), count);
+  if (!chosen.length) return null;
+  return {
+    title: '다음 단어의 뜻을 쓰시오. (시험범위 지문 및 기출 빈출 단어)',
+    wordRows: chosen.map(w => w.word),
+    answer: chosen.map((w, i) => `${i + 1}) ${w.word}: ${w.meaning}`).join('  /  ')
+  };
+}
+
+const GENERATORS = {
+  blank: genBlank, grammar: (p, c) => genGrammar(p), vocab: genVocab,
+  order: (p) => genOrder(p), insert: (p) => genInsert(p), irrelevant: genIrrelevant
+};
+
+document.getElementById('generatePredictBtn').addEventListener('click', () => {
+  const schoolId = document.getElementById('predictSchoolSel').value;
+  const raw = document.getElementById('passageInput').value.trim();
+  if (!raw) { alert('시험범위 지문을 먼저 붙여넣어주세요.'); return; }
+  let passages = raw.split(/\n\s*={3,}\s*\n/);
+  if (passages.length === 1) passages = raw.split(/\n{2,}/);
+  passages = passages.map(p => p.replace(/\s+/g, ' ').trim()).filter(p => p.length > 40);
+  if (!passages.length) { alert('지문이 너무 짧아요. 문장 몇 개 이상의 지문을 넣어주세요.'); return; }
+
+  const counts = {};
+  AUTO_TYPES.forEach(t => {
+    const el = document.getElementById('tc-' + t.key);
+    counts[t.key] = el ? Math.max(0, parseInt(el.value, 10) || 0) : 0;
+  });
+  if (Object.values(counts).every(v => v === 0)) {
+    document.getElementById('applyPatternBtn').click();
+    AUTO_TYPES.forEach(t => {
+      const el = document.getElementById('tc-' + t.key);
+      counts[t.key] = el ? Math.max(0, parseInt(el.value, 10) || 0) : 0;
+    });
+  }
+
+  const ctx = { schoolId, pool: schoolWordPool(schoolId), passages };
+  const blocks = [];
+  const failures = [];
+  let passageCursor = 0;
+  const nextPassage = () => passages[(passageCursor++) % passages.length];
+
+  ['blank', 'grammar', 'vocab', 'order', 'insert', 'irrelevant'].forEach(key => {
+    for (let i = 0; i < (counts[key] || 0); i++) {
+      let q = null;
+      for (let attempt = 0; attempt < passages.length && !q; attempt++) {
+        q = GENERATORS[key](nextPassage(), ctx);
+      }
+      if (q) blocks.push({ type: key, ...q });
+      else failures.push(typeByKey(key).label);
+    }
+  });
+  if (counts.wordtest > 0) {
+    const wt = genWordTest(ctx, counts.wordtest);
+    if (wt) blocks.push({ type: 'wordtest', ...wt });
+    else failures.push('단어 뜻 쓰기 (아카이브에 뜻이 있는 단어가 부족해요)');
+  }
+
+  if (!blocks.length) {
+    alert('문제를 만들지 못했어요. 지문 길이(문장 수)와 단어 아카이브를 확인해주세요.');
+    return;
+  }
+  if (failures.length) {
+    document.getElementById('predictNoticeWrap').innerHTML =
+      `<div class="warn-box">일부 문항은 조건이 안 맞아 건너뛰었어요: ${Array.from(new Set(failures)).join(', ')} — 지문 문장 수가 부족하거나(순서·삽입은 4~5문장 이상 필요), 아카이브 단어가 부족할 때 생겨요.</div>`;
+  }
+  renderPredictWorksheet(document.getElementById('predictTitle').value.trim() || '영어 예상문제', blocks);
+});
+
+function renderPredictWorksheet(title, blocks) {
+  const wrap = document.getElementById('predictWorksheetWrap');
+  let num = 0;
+  const blocksHtml = blocks.map(b => {
+    num++;
+    if (b.type === 'wordtest') {
+      const rows = b.wordRows.map((w, i) => `<tr><td style="width:36px;text-align:center;">${i + 1}</td><td style="width:40%;"><b>${escapeHtml(w)}</b></td><td></td></tr>`).join('');
+      return `<div class="ws-q-block">
+        <div class="ws-q-title"><span class="ws-q-num">${num}.</span> ${escapeHtml(b.title)}</div>
+        <table class="ws-vocab-table"><thead><tr><th></th><th>단어</th><th>뜻</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>`;
+    }
+    return `<div class="ws-q-block">
+      <div class="ws-q-title"><span class="ws-q-num">${num}.</span> ${escapeHtml(b.title)}</div>
+      ${b.boxedHtml ? `<div class="ws-boxed">${b.boxedHtml}</div>` : ''}
+      ${b.passageHtml ? `<div class="ws-passage">${b.passageHtml}</div>` : ''}
+      ${b.options ? `<div class="ws-options ${b.optionsInline ? 'inline' : ''}">${b.options.map((o, i) => `<span>${CHOICE_LABELS[i]} ${escapeHtml(o)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+  const keyHtml = blocks.map(b => `<li>${escapeHtml(b.answer)}</li>`).join('');
+  wrap.innerHTML = `
+    <div class="ws-controls">
+      <button class="btn" id="reshufflePredictBtn">🔀 다시 만들기</button>
+      <button class="btn primary" id="printPredictBtn">🖨️ 인쇄하기</button>
+      <label class="check-row"><input type="checkbox" id="showPredictAnswers" checked> 정답지 포함</label>
+    </div>
+    <div class="worksheet" id="predictWorksheetEl">
+      <div class="ws-header">
+        <h2>${escapeHtml(title)}</h2>
+        <div class="ws-meta"><span>이름: ______________</span><span>날짜: ______________</span><span>점수: ______ / ${blocks.length}</span></div>
+      </div>
+      ${blocksHtml}
+      <div class="answer-key"><h3>정답</h3><ol>${keyHtml}</ol></div>
+    </div>`;
+  document.getElementById('reshufflePredictBtn').addEventListener('click', () => document.getElementById('generatePredictBtn').click());
+  document.getElementById('printPredictBtn').addEventListener('click', () => window.print());
+  document.getElementById('showPredictAnswers').addEventListener('change', e => {
+    document.getElementById('predictWorksheetEl').classList.toggle('hide-answers', !e.target.checked);
+  });
+  wrap.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* AI 출제 프롬프트 */
+document.getElementById('makeGenPromptBtn').addEventListener('click', () => {
+  const schoolId = document.getElementById('predictSchoolSel').value;
+  const school = schools.find(s => s.id === schoolId);
+  const raw = document.getElementById('passageInput').value.trim();
+  if (!raw) { alert('먼저 1번 칸에 시험범위 지문을 붙여넣어주세요.'); return; }
+  const p = schoolId ? schoolPattern(schoolId) : { total: 0, counts: {} };
+  const patternDesc = p.total
+    ? QTYPES.filter(t => p.counts[t.key]).map(t => `${t.label} ${Math.round(p.counts[t.key] / p.total * 100)}%`).join(', ')
+    : '(기출 패턴 데이터 없음 — 일반적인 내신 스타일로)';
+  const reps = repeatedWords(schoolId).slice(0, 20).map(r => `${r.word}(${r.meaning})`).join(', ');
+  const prompt =
+`너는 한국 고등학교 영어 내신 출제 전문가야. 아래 시험범위 지문으로 ${school ? school.name + ' ' : ''}내신 스타일의 예상문제를 만들어줘.
+
+이 학교의 기출 출제 패턴 (유형별 비중): ${patternDesc}
+${reps ? `이 학교 기출에 반복 등장한 단어 (문제에 우선 활용): ${reps}` : ''}
+요청사항:
+1. 위 패턴 비중에 맞게 총 10문항 내외로 출제 (특히 주제/제목/요지/내용일치/요약/서술형 유형 위주로 — 나머지 유형은 이미 확보됨)
+2. 실제 내신처럼 선지 5개(①~⑤), 매력적인 오답 포함
+3. 각 문항 아래에 [정답]과 [해설] 표기
+4. 서술형은 조건(단어 수, 필수 표현)을 명시
+
+시험범위 지문:
+---
+${raw}
+---`;
+  document.getElementById('genPromptWrap').innerHTML = `
+    <div class="field" style="margin-top:0.75rem;">
+      <label>생성된 출제 프롬프트</label>
+      <textarea id="genPromptOut" readonly style="min-height:220px;">${escapeHtml(prompt)}</textarea>
+    </div>
+    <button class="btn primary small" onclick="copyText('genPromptOut')">📋 프롬프트 복사</button>`;
+});
+
+/* ═══════════════════ 탭5: 단어 아카이브 ═══════════════════ */
+let wordSearch = '';
+document.getElementById('wordSearchBox').addEventListener('input', e => {
+  wordSearch = e.target.value.trim().toLowerCase();
+  renderWordList();
+});
+document.getElementById('wordSchoolFilter').addEventListener('change', renderWordList);
+
+function renderWordList() {
+  document.getElementById('wordCountBadge').textContent = words.length;
+  const wrap = document.getElementById('wordListWrap');
+  const schoolFilter = document.getElementById('wordSchoolFilter').value;
+  let list = words.slice();
+  if (schoolFilter) list = list.filter(w => w.schoolId === schoolFilter);
+  if (wordSearch) list = list.filter(w =>
+    w.word.toLowerCase().includes(wordSearch) || (w.meaning || '').toLowerCase().includes(wordSearch));
+  if (!list.length) {
+    wrap.innerHTML = '<p class="empty-note">표시할 단어가 없어요. "분석 입력" 탭에서 기출 분석을 저장하면 단어가 쌓여요.</p>';
+    return;
+  }
+  const repSet = new Set(repeatedWords(schoolFilter || null).map(r => r.word.toLowerCase()));
+  const rows = list.sort((a, b) => a.word.localeCompare(b.word)).map(w => {
+    const ex = exams.find(e => e.id === w.examId);
+    return `<tr>
+      <td><b>${escapeHtml(w.word)}</b> ${repSet.has(w.word.toLowerCase()) ? '<span class="tag warn">재출제 ★</span>' : ''}</td>
+      <td>${escapeHtml(w.meaning) || '<span class="muted">-</span>'}</td>
+      <td>${(w.synonyms || []).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</td>
+      <td class="muted">${ex ? escapeHtml(examLabel(ex)) : '-'}</td>
+      <td><button class="btn small danger" onclick="deleteArchiveWord('${w.id}')">삭제</button></td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = `<table class="list">
+    <thead><tr><th>단어</th><th>뜻</th><th>동의어</th><th>출처 시험</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+function deleteArchiveWord(id) {
+  words = words.filter(w => w.id !== id);
+  save(K_WORDS, words);
+  renderWordList();
+}
+document.getElementById('clearWordsBtn').addEventListener('click', () => {
+  if (!words.length) return;
+  if (!confirm('단어 아카이브를 전부 삭제할까요? 되돌릴 수 없습니다.')) return;
+  words = [];
+  save(K_WORDS, words);
+  renderAll();
+});
+document.getElementById('exportWordsBtn').addEventListener('click', () => {
+  if (!words.length) { alert('내보낼 단어가 없어요.'); return; }
+  // sally 단어장 앱의 "백업 불러오기" 형식과 호환
+  const out = words.map(w => {
+    const ex = exams.find(e => e.id === w.examId);
+    return { word: w.word, meaning: w.meaning, synonyms: w.synonyms || [], antonyms: [], group: ex ? examLabel(ex) : '기출' };
+  });
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'exam-words-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  alert('내보내기 완료! 단어장 앱의 "백업 불러오기" 버튼으로 그대로 불러올 수 있어요.');
+});
+
+/* ═══════════════════ 초기화 ═══════════════════ */
+function renderAll() {
+  renderSchoolSelects();
+  renderExamList();
+  renderPattern();
+  renderWordList();
+}
+renderTypeCountGrid(null);
+renderAll();
+</script>
+</body>
+</html>
