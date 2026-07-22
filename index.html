@@ -62,6 +62,17 @@ table.list tr:last-child td { border-bottom: none; }
 .exam-meta { font-size: 12px; color: #888; }
 .exam-body { padding: 12px; }
 
+.folder-block { border: 1px solid #e8e8e6; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.folder-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #eef4fb; cursor: pointer; user-select: none; }
+.folder-header:hover { background: #e2ecf7; }
+.folder-title { font-size: 14px; font-weight: 600; color: #1a1a18; flex: 1; }
+.folder-count { font-size: 12px; color: #888; }
+.folder-body { padding: 10px 12px; }
+.grade-folder { border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+.grade-folder .folder-header { background: #fafaf8; }
+.grade-folder .folder-header:hover { background: #f0f0ee; }
+.grade-folder .folder-body { padding: 8px 10px; }
+
 .thumb-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .thumb { position: relative; width: 92px; }
 .thumb img { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid #e0e0de; cursor: pointer; display: block; }
@@ -166,7 +177,7 @@ u.kw { text-decoration: underline; font-weight: 600; }
     </div>
 
     <div class="card">
-      <h2>보관 중인 기출</h2>
+      <h2>보관 중인 기출 (학교별 → 학년별 폴더)</h2>
       <div id="examListWrap"></div>
       <div class="btn-row">
         <button class="btn" id="exportAllBtn">⬇️ 전체 데이터 백업(JSON)</button>
@@ -216,7 +227,12 @@ u.kw { text-decoration: underline; font-weight: 600; }
     <div class="card">
       <h2>학교별 출제 패턴</h2>
       <p class="hint">아카이브에 쌓인 문항 분석을 바탕으로, 학교별로 어떤 유형이 얼마나 자주 나오는지 자동으로 집계해요. 이 패턴이 예상문제의 유형 배분에 그대로 쓰입니다.</p>
-      <div class="field"><label>학교 선택</label><select id="patternSchoolSel"></select></div>
+      <div class="row2">
+        <div class="field"><label>학교 선택</label><select id="patternSchoolSel"></select></div>
+        <div class="field"><label>학년</label>
+          <select id="patternGradeSel"><option value="">전체 학년</option><option>1학년</option><option>2학년</option><option>3학년</option></select>
+        </div>
+      </div>
       <div id="patternWrap"></div>
     </div>
   </section>
@@ -228,8 +244,11 @@ u.kw { text-decoration: underline; font-weight: 600; }
       <p class="hint">
         새 시험 범위의 지문(영어 본문)을 붙여넣으세요. 지문이 여러 개라면 지문 사이에 <code>===</code> 한 줄을 넣어 구분해주세요. (빈 줄 2번으로도 구분돼요)
       </p>
-      <div class="row2">
+      <div class="row3">
         <div class="field"><label>학교 (출제 패턴 적용)</label><select id="predictSchoolSel"></select></div>
+        <div class="field"><label>학년 (패턴·단어 범위)</label>
+          <select id="predictGradeSel"><option value="">전체 학년</option><option>1학년</option><option>2학년</option><option>3학년</option></select>
+        </div>
         <div class="field"><label>총 문항 수 (자동 배분 기준)</label><input type="number" id="predictCount" value="10" min="1" max="50"></div>
       </div>
       <div class="field"><textarea id="passageInput" placeholder="여기에 시험범위 지문을 붙여넣으세요...&#10;&#10;===&#10;&#10;(다음 지문)" style="min-height:200px;"></textarea></div>
@@ -267,9 +286,12 @@ u.kw { text-decoration: underline; font-weight: 600; }
     <div class="card">
       <h2>기출 단어 아카이브</h2>
       <p class="hint">분석에서 추출된 단어(단어/뜻)가 학교·시험별로 쌓여요. 여러 시험에 반복해서 나온 단어는 <span class="tag warn">재출제 ★</span> 표시가 붙어요.</p>
-      <div class="row2">
+      <div class="row3">
         <div class="field"><input type="text" id="wordSearchBox" placeholder="단어 또는 뜻으로 검색..."></div>
         <div class="field"><select id="wordSchoolFilter"></select></div>
+        <div class="field">
+          <select id="wordGradeFilter"><option value="">전체 학년</option><option>1학년</option><option>2학년</option><option>3학년</option></select>
+        </div>
       </div>
       <div id="wordListWrap"></div>
       <div class="btn-row">
@@ -444,14 +466,57 @@ function renderSchoolSelects() {
     '<option value="">아카이브 탭에서 시험을 먼저 등록하세요</option>';
 }
 
+let closedSchools = new Set(), closedGrades = new Set();
+function toggleSchoolFolder(id) {
+  if (closedSchools.has(id)) closedSchools.delete(id); else closedSchools.add(id);
+  renderExamList();
+}
+function toggleGradeFolder(key) {
+  if (closedGrades.has(key)) closedGrades.delete(key); else closedGrades.add(key);
+  renderExamList();
+}
+
 async function renderExamList() {
   const wrap = document.getElementById('examListWrap');
   if (exams.length === 0) {
     wrap.innerHTML = '<p class="empty-note">아직 등록된 시험이 없어요. 위에서 학교와 시험을 추가해보세요.</p>';
     return;
   }
-  const sorted = exams.slice().sort((a, b) => b.year - a.year || b.createdAt - a.createdAt);
-  const blocks = await Promise.all(sorted.map(async ex => {
+  const schoolBlocks = await Promise.all(schools.filter(sc => exams.some(e => e.schoolId === sc.id)).map(async sc => {
+    const scExams = exams.filter(e => e.schoolId === sc.id);
+    const schoolOpen = !closedSchools.has(sc.id);
+    let inner = '';
+    if (schoolOpen) {
+      const grades = Array.from(new Set(scExams.map(e => e.grade))).sort();
+      const gradeBlocks = await Promise.all(grades.map(async g => {
+        const gKey = sc.id + '|' + g;
+        const gExams = scExams.filter(e => e.grade === g).sort((a, b) => b.year - a.year || b.createdAt - a.createdAt);
+        const gradeOpen = !closedGrades.has(gKey);
+        const examsHtml = gradeOpen ? (await Promise.all(gExams.map(renderExamBlock))).join('') : '';
+        return `<div class="grade-folder">
+          <div class="folder-header" onclick="toggleGradeFolder('${escapeAttr(gKey)}')">
+            <span class="exam-toggle">${gradeOpen ? '▾' : '▸'}</span>
+            <span class="folder-title">📁 ${escapeHtml(g)}</span>
+            <span class="folder-count">${gExams.length}개 시험</span>
+          </div>
+          ${gradeOpen ? `<div class="folder-body">${examsHtml}</div>` : ''}
+        </div>`;
+      }));
+      inner = `<div class="folder-body">${gradeBlocks.join('')}</div>`;
+    }
+    return `<div class="folder-block">
+      <div class="folder-header" onclick="toggleSchoolFolder('${sc.id}')">
+        <span class="exam-toggle">${schoolOpen ? '▾' : '▸'}</span>
+        <span class="folder-title">🏫 ${escapeHtml(sc.name)}</span>
+        <span class="folder-count">${scExams.length}개 시험</span>
+      </div>
+      ${inner}
+    </div>`;
+  }));
+  wrap.innerHTML = schoolBlocks.join('');
+}
+
+async function renderExamBlock(ex) {
     const isOpen = openExams.has(ex.id);
     const wCount = words.filter(w => w.examId === ex.id).length;
     let body = '';
@@ -496,13 +561,11 @@ async function renderExamList() {
     return `<div class="exam-block">
       <div class="exam-header" onclick="toggleExam('${ex.id}')">
         <span class="exam-toggle">${isOpen ? '▾' : '▸'}</span>
-        <span class="exam-title">${escapeHtml(examLabel(ex))}</span>
+        <span class="exam-title">${ex.year}년 ${escapeHtml(ex.term)}</span>
         <span class="exam-meta">문항 ${(ex.questions || []).length} · 단어 ${wCount}</span>
       </div>
       ${body}
     </div>`;
-  }));
-  wrap.innerHTML = blocks.join('');
 }
 function toggleExam(id) {
   if (openExams.has(id)) openExams.delete(id); else openExams.add(id);
@@ -779,8 +842,12 @@ function commitAnalysis() {
 }
 
 /* ═══════════════════ 탭3: 출제 패턴 ═══════════════════ */
-function schoolPattern(schoolId) {
-  const scExams = exams.filter(e => e.schoolId === schoolId && e.questions && e.questions.length);
+function examGrade(examId) {
+  const e = exams.find(x => x.id === examId);
+  return e ? e.grade : null;
+}
+function schoolPattern(schoolId, grade) {
+  const scExams = exams.filter(e => e.schoolId === schoolId && (!grade || e.grade === grade) && e.questions && e.questions.length);
   const counts = {}, points = {};
   let total = 0;
   scExams.forEach(ex => {
@@ -792,9 +859,9 @@ function schoolPattern(schoolId) {
   });
   return { examCount: scExams.length, counts, points, total };
 }
-function repeatedWords(schoolId) {
+function repeatedWords(schoolId, grade) {
   const byWord = {};
-  words.filter(w => !schoolId || w.schoolId === schoolId).forEach(w => {
+  words.filter(w => (!schoolId || w.schoolId === schoolId) && (!grade || examGrade(w.examId) === grade)).forEach(w => {
     const key = w.word.toLowerCase();
     if (!byWord[key]) byWord[key] = { word: w.word, meaning: w.meaning, examIds: new Set() };
     byWord[key].examIds.add(w.examId);
@@ -805,11 +872,12 @@ function repeatedWords(schoolId) {
 
 function renderPattern() {
   const schoolId = document.getElementById('patternSchoolSel').value;
+  const grade = document.getElementById('patternGradeSel').value;
   const wrap = document.getElementById('patternWrap');
   if (!schoolId) { wrap.innerHTML = '<p class="empty-note">학교를 먼저 등록해주세요.</p>'; return; }
-  const p = schoolPattern(schoolId);
+  const p = schoolPattern(schoolId, grade);
   if (p.total === 0) {
-    wrap.innerHTML = '<p class="empty-note" style="margin-top:0.5rem;">이 학교의 문항 분석이 아직 없어요. "분석 입력" 탭에서 기출 분석을 추가하면 패턴이 나타나요.</p>';
+    wrap.innerHTML = '<p class="empty-note" style="margin-top:0.5rem;">이 학교' + (grade ? ' ' + grade : '') + '의 문항 분석이 아직 없어요. "분석 입력" 탭에서 기출 분석을 추가하면 패턴이 나타나요.</p>';
     return;
   }
   const max = Math.max(...Object.values(p.counts));
@@ -824,17 +892,18 @@ function renderPattern() {
         <span class="bar-val">${c}문항 (${pct}%)</span>
       </div>`;
     }).join('');
-  const reps = repeatedWords(schoolId);
+  const reps = repeatedWords(schoolId, grade);
   const repHtml = reps.length
     ? `<h3>재출제 단어 (2회 이상 등장 — 또 나올 가능성이 높아요)</h3>
        <div>${reps.slice(0, 30).map(r => `<span class="tag warn">★${r.examIds.size} ${escapeHtml(r.word)} <span class="muted">${escapeHtml(r.meaning)}</span></span>`).join(' ')}</div>`
     : '';
   wrap.innerHTML = `
-    <p class="hint" style="margin-top:0.5rem;">분석된 시험 ${p.examCount}회 · 총 ${p.total}문항 기준</p>
+    <p class="hint" style="margin-top:0.5rem;">${grade ? grade + ' · ' : ''}분석된 시험 ${p.examCount}회 · 총 ${p.total}문항 기준</p>
     ${bars}
     ${repHtml}`;
 }
 document.getElementById('patternSchoolSel').addEventListener('change', renderPattern);
+document.getElementById('patternGradeSel').addEventListener('change', renderPattern);
 
 /* ═══════════════════ 탭4: 예상문제 ═══════════════════ */
 const AUTO_TYPES = QTYPES.filter(t => t.auto);
@@ -853,8 +922,9 @@ function renderTypeCountGrid(recommend) {
 
 document.getElementById('applyPatternBtn').addEventListener('click', () => {
   const schoolId = document.getElementById('predictSchoolSel').value;
+  const grade = document.getElementById('predictGradeSel').value;
   const total = Math.max(1, parseInt(document.getElementById('predictCount').value, 10) || 10);
-  const p = schoolId ? schoolPattern(schoolId) : { total: 0, counts: {} };
+  const p = schoolId ? schoolPattern(schoolId, grade) : { total: 0, counts: {} };
   const recommend = {};
   if (p.total > 0) {
     // 자동 생성 가능한 유형의 비중만으로 정규화해서 배분
@@ -898,8 +968,9 @@ The ocean covers more than seventy percent of our planet. Despite its importance
 });
 
 /* ---------- 문제 생성기 ---------- */
-function schoolWordPool(schoolId) {
-  const pool = words.filter(w => !schoolId || w.schoolId === schoolId);
+function schoolWordPool(schoolId, grade) {
+  let pool = words.filter(w => (!schoolId || w.schoolId === schoolId) && (!grade || examGrade(w.examId) === grade));
+  if (!pool.length) pool = words.filter(w => !schoolId || w.schoolId === schoolId);
   return pool.length ? pool : words;
 }
 function findArchiveWordsInPassage(passage, pool) {
@@ -1108,7 +1179,7 @@ function genWordTest(ctx, count) {
   ctx.passages.forEach(p => findArchiveWordsInPassage(p, ctx.pool).forEach(w => {
     if (!inPassage.some(x => x.word.toLowerCase() === w.word.toLowerCase())) inPassage.push(w);
   }));
-  const reps = repeatedWords(ctx.schoolId).map(r => ({ word: r.word, meaning: r.meaning }));
+  const reps = repeatedWords(ctx.schoolId, ctx.grade).map(r => ({ word: r.word, meaning: r.meaning }));
   const merged = [...inPassage];
   reps.forEach(r => { if (!merged.some(x => x.word.toLowerCase() === r.word.toLowerCase())) merged.push(r); });
   const chosen = sample(merged.filter(w => w.meaning), count);
@@ -1127,6 +1198,7 @@ const GENERATORS = {
 
 document.getElementById('generatePredictBtn').addEventListener('click', () => {
   const schoolId = document.getElementById('predictSchoolSel').value;
+  const grade = document.getElementById('predictGradeSel').value;
   const raw = document.getElementById('passageInput').value.trim();
   if (!raw) { alert('시험범위 지문을 먼저 붙여넣어주세요.'); return; }
   let passages = raw.split(/\n\s*={3,}\s*\n/);
@@ -1147,7 +1219,7 @@ document.getElementById('generatePredictBtn').addEventListener('click', () => {
     });
   }
 
-  const ctx = { schoolId, pool: schoolWordPool(schoolId), passages };
+  const ctx = { schoolId, grade, pool: schoolWordPool(schoolId, grade), passages };
   const blocks = [];
   const failures = [];
   let passageCursor = 0;
@@ -1225,16 +1297,17 @@ function renderPredictWorksheet(title, blocks) {
 /* AI 출제 프롬프트 */
 document.getElementById('makeGenPromptBtn').addEventListener('click', () => {
   const schoolId = document.getElementById('predictSchoolSel').value;
+  const grade = document.getElementById('predictGradeSel').value;
   const school = schools.find(s => s.id === schoolId);
   const raw = document.getElementById('passageInput').value.trim();
   if (!raw) { alert('먼저 1번 칸에 시험범위 지문을 붙여넣어주세요.'); return; }
-  const p = schoolId ? schoolPattern(schoolId) : { total: 0, counts: {} };
+  const p = schoolId ? schoolPattern(schoolId, grade) : { total: 0, counts: {} };
   const patternDesc = p.total
     ? QTYPES.filter(t => p.counts[t.key]).map(t => `${t.label} ${Math.round(p.counts[t.key] / p.total * 100)}%`).join(', ')
     : '(기출 패턴 데이터 없음 — 일반적인 내신 스타일로)';
-  const reps = repeatedWords(schoolId).slice(0, 20).map(r => `${r.word}(${r.meaning})`).join(', ');
+  const reps = repeatedWords(schoolId, grade).slice(0, 20).map(r => `${r.word}(${r.meaning})`).join(', ');
   const prompt =
-`너는 한국 고등학교 영어 내신 출제 전문가야. 아래 시험범위 지문으로 ${school ? school.name + ' ' : ''}내신 스타일의 예상문제를 만들어줘.
+`너는 한국 고등학교 영어 내신 출제 전문가야. 아래 시험범위 지문으로 ${school ? school.name + ' ' : ''}${grade ? grade + ' ' : ''}내신 스타일의 예상문제를 만들어줘.
 
 이 학교의 기출 출제 패턴 (유형별 비중): ${patternDesc}
 ${reps ? `이 학교 기출에 반복 등장한 단어 (문제에 우선 활용): ${reps}` : ''}
@@ -1263,20 +1336,23 @@ document.getElementById('wordSearchBox').addEventListener('input', e => {
   renderWordList();
 });
 document.getElementById('wordSchoolFilter').addEventListener('change', renderWordList);
+document.getElementById('wordGradeFilter').addEventListener('change', renderWordList);
 
 function renderWordList() {
   document.getElementById('wordCountBadge').textContent = words.length;
   const wrap = document.getElementById('wordListWrap');
   const schoolFilter = document.getElementById('wordSchoolFilter').value;
+  const gradeFilter = document.getElementById('wordGradeFilter').value;
   let list = words.slice();
   if (schoolFilter) list = list.filter(w => w.schoolId === schoolFilter);
+  if (gradeFilter) list = list.filter(w => examGrade(w.examId) === gradeFilter);
   if (wordSearch) list = list.filter(w =>
     w.word.toLowerCase().includes(wordSearch) || (w.meaning || '').toLowerCase().includes(wordSearch));
   if (!list.length) {
     wrap.innerHTML = '<p class="empty-note">표시할 단어가 없어요. "분석 입력" 탭에서 기출 분석을 저장하면 단어가 쌓여요.</p>';
     return;
   }
-  const repSet = new Set(repeatedWords(schoolFilter || null).map(r => r.word.toLowerCase()));
+  const repSet = new Set(repeatedWords(schoolFilter || null, gradeFilter || null).map(r => r.word.toLowerCase()));
   const rows = list.sort((a, b) => a.word.localeCompare(b.word)).map(w => {
     const ex = exams.find(e => e.id === w.examId);
     return `<tr>
